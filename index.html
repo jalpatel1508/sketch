@@ -4,64 +4,54 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark">
-<title>For Diya</title>
+<title>Mine❣️✨</title>
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;background:#0e0c0a;color:#f2ece4;
   font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  -webkit-font-smoothing:antialiased}
+  -webkit-font-smoothing:antialiased;overflow:hidden}
 [hidden]{display:none!important}
-main{max-width:620px;margin:0 auto;padding:26px 18px 48px}
+main{max-width:620px;margin:0 auto;padding:26px 18px 48px;text-align:center}
 h1{font-family:Georgia,'Times New Roman',serif;font-weight:400;font-size:1.65rem;
   margin:0 0 8px;letter-spacing:.01em}
 .lede{color:#9c9186;font-size:.88rem;line-height:1.55;margin:0 0 24px}
 .card{background:#161311;border:1px solid #2b2521;border-radius:16px;padding:16px;margin-bottom:14px}
-.card h2{font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;color:#9c9186;
-  margin:0 0 14px;font-weight:600}
-label.f{display:block;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;
-  color:#9c9186;margin:0 0 7px}
-input[type=text]{width:100%;padding:11px 12px;border-radius:10px;border:1px solid #2b2521;
-  background:#0e0c0a;color:#f2ece4;font-size:.95rem;font-family:inherit}
-input[type=text]:focus{outline:none;border-color:#e8b06a}
-.grid{display:grid;gap:12px}
-@media(min-width:520px){.grid.two{grid-template-columns:1fr 1fr}}
-.status-line{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;
-  border:1px dashed #332c26;border-radius:12px;font-size:.82rem;color:#b6a898;line-height:1.5}
-.status-line .dot{font-size:.55rem;line-height:1.3;margin-top:3px;flex:0 0 auto}
-.swatches{display:flex;gap:10px;flex-wrap:wrap}
-.sw{width:38px;height:38px;border-radius:50%;border:2px solid rgba(255,255,255,.12);
-  cursor:pointer;padding:0;transition:transform .15s,box-shadow .15s}
-.sw:hover{transform:scale(1.08)}
-.sw[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 3px rgba(232,176,106,.28)}
-input[type=range]{width:100%;accent-color:#e8b06a}
-.btn{display:block;width:100%;padding:15px;border-radius:12px;border:0;font-size:1rem;
-  font-weight:700;font-family:inherit;cursor:pointer;
-  background:linear-gradient(180deg,#f2bd77,#d99a4e);color:#231603;
-  box-shadow:0 6px 22px -10px rgba(232,176,106,.8);
-  transition:box-shadow .3s,transform .1s}
-.btn:active{transform:translateY(1px)}
-.btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
-.btn:not(:disabled):hover{box-shadow:0 6px 30px -8px rgba(232,176,106,1)}
-.hint{color:#7d746a;font-size:.76rem;line-height:1.6;margin:16px 0 0}
-.hint code{background:#221d19;padding:1px 5px;border-radius:4px;color:#e8b06a;font-size:.72rem}
+.status-line{display:flex;align-items:center;gap:10px;padding:12px 14px;
+  border:1px dashed #332c26;border-radius:12px;font-size:.82rem;color:#b6a898;line-height:1.5;text-align:left}
+.status-line .dot{font-size:.55rem;line-height:1;flex:0 0 auto}
+
+/* hold-to-begin */
+.hold-wrap{position:relative;width:148px;height:148px;margin:8px auto 0;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;touch-action:none;user-select:none}
+.hold-ring{position:absolute;inset:0;border-radius:50%;border:2px solid #332c26}
+.hold-fill{position:absolute;inset:0;border-radius:50%;
+  background:conic-gradient(#e8b06a calc(var(--p,0) * 1%), transparent 0);
+  opacity:.92;transition:opacity .2s}
+.hold-inner{position:absolute;inset:10px;border-radius:50%;background:#161311;
+  display:grid;place-items:center;font-size:.78rem;letter-spacing:.1em;
+  text-transform:uppercase;color:#e8b06a;font-weight:600}
+.hold-wrap .hint{position:absolute;left:50%;transform:translateX(-50%);bottom:-26px;
+  white-space:nowrap;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;
+  color:#7d746a}
+
+/* stage */
 #stage{position:fixed;inset:0;background:#0a0807;z-index:50}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block}
 #ov{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);
   display:flex;gap:10px;justify-content:center;padding:0 16px}
-#ov button{flex:1;max-width:170px;padding:12px 14px;border-radius:999px;
+#ov button{flex:1;max-width:150px;padding:11px 12px;border-radius:999px;
   border:1px solid #3a332c;background:rgba(18,15,13,.92);color:#f2ece4;
-  font-size:.88rem;font-family:inherit;cursor:pointer}
+  font-size:.82rem;font-family:inherit;cursor:pointer}
 #ov button:active{background:rgba(40,34,28,.95)}
 </style>
 </head>
 <body>
 
 <main id="setup">
-  <h1>For Diya.</h1>
-  <p class="lede">A quiet moment made just for you. Choose a mood, fix the words, press play.</p>
+  <h1>Mine❣️✨</h1>
+  <p class="lede">A quiet moment made just for you. Hold the circle to begin.</p>
 
   <div class="card">
-    <h2>Photo</h2>
     <div class="status-line">
       <span class="dot" id="imgDot">●</span>
       <span id="imgStatus">Loading diya.jpg…</span>
@@ -69,36 +59,21 @@ input[type=range]{width:100%;accent-color:#e8b06a}
   </div>
 
   <div class="card">
-    <h2>The words</h2>
-    <div class="grid">
-      <div><label class="f" for="t1">Opening line</label>
-        <input id="t1" type="text" value="I'm not very good with words."></div>
-      <div><label class="f" for="t2">Her name</label>
-        <input id="t2" type="text" value="For Mine❣️✨"></div>
-      <div><label class="f" for="t3">Closing line</label>
-        <input id="t3" type="text" value="My heart forgets everything else when it sees you. 🫀✨"></div>
+    <div class="hold-wrap" id="holdWrap" aria-label="Hold to begin">
+      <div class="hold-fill" id="holdFill"></div>
+      <div class="hold-ring"></div>
+      <div class="hold-inner">Hold</div>
+      <span class="hint">to begin</span>
     </div>
   </div>
-
-  <div class="card">
-    <h2>The mood</h2>
-    <div class="grid two">
-      <div><label class="f">Colour</label><div class="swatches" id="sw"></div></div>
-      <div><label class="f" for="dens">Detail · <span id="densV">155</span></label>
-        <input id="dens" type="range" min="100" max="240" value="155"></div>
-    </div>
-  </div>
-
-  <button class="btn" id="go" disabled>Play</button>
-  <p class="hint">Tap the screen while playing for Replay and Save. Screen-record your phone if you want to keep the motion.<br><br>
-  ⚠️ On <b>Chrome</b> open via a local server — run <code>python3 -m http.server 8000</code> in this folder, then visit <code>localhost:8000</code>. Firefox and Safari work directly.</p>
 </main>
 
 <div id="stage" hidden>
   <canvas id="cv"></canvas>
   <div id="ov" hidden>
     <button id="rp">↻ Replay</button>
-    <button id="sv">↓ Save</button>
+    <button id="sv">↓ Save frame</button>
+    <button id="vid">◉ Save video</button>
     <button id="cl">✕ Close</button>
   </div>
 </div>
@@ -108,35 +83,38 @@ input[type=range]{width:100%;accent-color:#e8b06a}
 "use strict";
 
 const IMAGE_SRC = "diya.jpg";
+/* Royalty-free piano — Alexander Nakarada, CC BY 4.0.
+   If this URL ever dies, download any romantic piano MP3 and point this to it. */
 const MUSIC_SRC = "https://www.free-stock-music.com/music/alexander-nakarada/mp3/alexander-nakarada-cheezy-piano-medley.mp3";
 
 const $ = id => document.getElementById(id);
 const cv = $("cv"), ctx = cv.getContext("2d");
 const cacheCv = document.createElement("canvas"), cacheCtx = cacheCv.getContext("2d");
 const bloomCv = document.createElement("canvas"), bloomCtx = bloomCv.getContext("2d");
+const grainCv = document.createElement("canvas"), grainCtx = grainCv.getContext("2d");
 
 const RAMP = " .,:;i1tfLCG08@";
 const SERIF = "Georgia,'Iowan Old Style','Palatino Linotype',serif";
 const SANS  = "ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif";
 const MONO  = "ui-monospace,SFMono-Regular,Menlo,Consolas,'Courier New',monospace";
 
-const PAL = {
-  ember: { a:[72,42,22],  b:[255,215,150], sw:"linear-gradient(135deg,#482a16,#ffd796)" },
-  rose:  { a:[88,32,52],  b:[255,180,200], sw:"linear-gradient(135deg,#582034,#ffb4c8)" },
-  ivory: { a:[54,50,44],  b:[252,246,232], sw:"linear-gradient(135deg,#36322c,#fcf6e8)" },
-  ice:   { a:[22,48,66],  b:[180,230,255], sw:"linear-gradient(135deg,#163042,#b4e6ff)" },
-  sage:  { a:[26,54,40],  b:[180,242,205], sw:"linear-gradient(135deg,#1a3628,#b4f2cd)" }
-};
+/* fixed palette — ember */
+const PAL = { a:[72,42,22], b:[255,215,150] };
 
 const PORTRAIT_AT = 2.0;
 const REVEAL_DUR  = 0.95;
 
+/* locked-in text */
+const T1 = "I'm not very good with words, Mine❣️✨";
+const T2 = "Mine❣️✨";
+const T3 = "My heart forgets everything else when it sees you. 🫀✨";
+
 let img = null, cells = [], G = null;
 let dust = [], burstParticles = [], portraitSparkles = [];
 let raf = 0, t0 = 0, hideT = 0, resizeTimer = 0, bloomNext = 0;
-let palette = "ember", landed = 0, bloomReady = false, completionT = 0;
-let T1 = "", T2 = "", T3 = "";
-let imageReady = false;
+let landed = 0, bloomReady = false, completionT = 0;
+let imageReady = false, paused = false, pausedAt = 0;
+let grainPattern = null;
 
 const smooth = (a, b, x) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
@@ -145,6 +123,21 @@ const smooth = (a, b, x) => {
 const easeOut = t => 1 - Math.pow(1 - t, 3);
 const easeOutQuart = t => 1 - Math.pow(1 - t, 4);
 
+/* ---------- film grain ---------- */
+function makeGrain() {
+  grainCv.width = grainCv.height = 128;
+  const g = grainCtx.createImageData(128, 128);
+  for (let i = 0; i < g.data.length; i += 4) {
+    const v = 120 + Math.random() * 60;
+    g.data[i] = g.data[i+1] = g.data[i+2] = v;
+    g.data[i+3] = 255;
+  }
+  grainCtx.putImageData(g, 0, 0);
+  grainPattern = ctx.createPattern(grainCv, "repeat");
+}
+makeGrain();
+
+/* ---------- load image ---------- */
 function loadImage(src) {
   return new Promise((res, rej) => {
     const im = new Image();
@@ -154,23 +147,6 @@ function loadImage(src) {
   });
 }
 
-/* ---------- setup UI ---------- */
-const swWrap = $("sw");
-Object.keys(PAL).forEach(k => {
-  const b = document.createElement("button");
-  b.type = "button"; b.className = "sw";
-  b.style.background = PAL[k].sw;
-  b.setAttribute("aria-label", k);
-  b.setAttribute("aria-pressed", String(k === palette));
-  b.addEventListener("click", () => {
-    palette = k;
-    [...swWrap.children].forEach(c => c.setAttribute("aria-pressed", String(c === b)));
-  });
-  swWrap.appendChild(b);
-});
-$("dens").addEventListener("input", e => { $("densV").textContent = e.target.value; });
-
-/* ---------- load photo ---------- */
 (async () => {
   try {
     const im = await loadImage(IMAGE_SRC);
@@ -178,12 +154,42 @@ $("dens").addEventListener("input", e => { $("densV").textContent = e.target.val
     imageReady = true;
     $("imgDot").style.color = "#e8b06a";
     $("imgStatus").textContent = "diya.jpg ready  ·  " + im.naturalWidth + " × " + im.naturalHeight;
-    $("go").disabled = false;
   } catch (e) {
     $("imgDot").style.color = "#d66";
-    $("imgStatus").textContent = "Couldn't find diya.jpg — make sure it's next to this HTML file and the name matches exactly (lowercase).";
+    $("imgStatus").textContent = "Couldn't find diya.jpg — make sure it's next to this HTML file.";
   }
 })();
+
+/* ---------- hold to begin ---------- */
+let holdT = 0, holding = false, holdDone = false;
+const HOLD_MS = 1200;
+
+function setHold(p) {
+  $("holdFill").style.setProperty("--p", (p * 100).toFixed(0));
+}
+
+function startHold() {
+  if (!imageReady || holdDone) return;
+  holding = true;
+  holdT = performance.now();
+  const tick = () => {
+    if (!holding) return;
+    const p = Math.min(1, (performance.now() - holdT) / HOLD_MS);
+    setHold(p);
+    if (p >= 1) { holding = false; holdDone = true; beginShow(); return; }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+function endHold() {
+  if (holdDone) return;
+  holding = false;
+  setHold(0);
+}
+$("holdWrap").addEventListener("pointerdown", e => { e.preventDefault(); startHold(); });
+$("holdWrap").addEventListener("pointerup", endHold);
+$("holdWrap").addEventListener("pointercancel", endHold);
+$("holdWrap").addEventListener("pointerleave", endHold);
 
 /* ---------- build ---------- */
 function build(instant) {
@@ -199,27 +205,35 @@ function build(instant) {
   cacheCtx.clearRect(0, 0, W, H);
   bloomReady = false; bloomNext = 0; landed = 0; completionT = 0;
 
-  const cols = +$("dens").value;
+  const cols = 155;                       // locked detail
   const rows = Math.max(1, Math.min(340,
     Math.round(cols * img.naturalHeight / img.naturalWidth / 2)));
 
-  /* sample photo → character grid */
+  /* cover-crop: sample only the part of the photo that fills cols×rows */
+  const targetAspect = cols / rows;
+  const srcAspect = img.naturalWidth / img.naturalHeight;
+  let sx = 0, sy = 0, sw = img.naturalWidth, sh = img.naturalHeight;
+  if (srcAspect > targetAspect) {
+    sw = img.naturalHeight * targetAspect;
+    sx = (img.naturalWidth - sw) / 2;
+  } else {
+    sh = img.naturalWidth / targetAspect;
+    sy = (img.naturalHeight - sh) / 2;
+  }
+
   const s = document.createElement("canvas");
   s.width = cols; s.height = rows;
   const sc = s.getContext("2d", { willReadFrequently: true });
   sc.filter = "contrast(1.18) brightness(1.02)";
-  sc.drawImage(img, 0, 0, cols, rows);
+  sc.drawImage(img, sx, sy, sw, sh, 0, 0, cols, rows);
   sc.filter = "none";
 
   let data;
   try {
     data = sc.getImageData(0, 0, cols, rows).data;
   } catch (e) {
-    const isSec = e && (e.name === "SecurityError" || String(e).includes("tainted"));
     $("imgDot").style.color = "#d66";
-    $("imgStatus").innerHTML = isSec
-      ? "<b>Chrome blocks canvas reads on file:// pages.</b><br>Open in <b>Firefox</b>, or run:<br><code style='font-size:11px;background:#221d19;padding:2px 6px;border-radius:4px;color:#e8b06a'>python3 -m http.server 8000</code><br>then visit <b>http://localhost:8000</b>."
-      : "Couldn't read pixels from the image. Try another file, or open in Firefox.";
+    $("imgStatus").innerHTML = "Chrome blocks canvas reads on file:// — open in Firefox or run <code style='color:#e8b06a'>python3 -m http.server</code>.";
     return false;
   }
 
@@ -246,7 +260,6 @@ function build(instant) {
   const pcx = ox + cols * cw / 2;
   const pcy = oy + rows * ch / 2;
 
-  const p = PAL[palette];
   const cx0 = cols / 2, cy0 = rows / 2;
   const maxD = Math.hypot(cx0, cy0) || 1;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -255,43 +268,36 @@ function build(instant) {
   dust = [];
   for (let i = 0; i < 45; i++) {
     dust.push({
-      x: Math.random() * W,
-      y: Math.random() * H,
-      vx: (Math.random() - 0.5) * 0.18,
-      vy: -0.06 - Math.random() * 0.14,
-      size: 0.5 + Math.random() * 1.7,
-      alpha: 0.07 + Math.random() * 0.22,
+      x: Math.random() * W, y: Math.random() * H,
+      vx: (Math.random() - 0.5) * 0.18, vy: -0.06 - Math.random() * 0.14,
+      size: 0.5 + Math.random() * 1.7, alpha: 0.07 + Math.random() * 0.22,
       phase: Math.random() * Math.PI * 2
     });
   }
 
-  /* burst particles (fire on completion) */
+  /* burst particles */
   burstParticles = [];
   for (let i = 0; i < 46; i++) {
     const a = Math.random() * Math.PI * 2;
     const sp = 70 + Math.random() * 300;
     burstParticles.push({
-      vx: Math.cos(a) * sp,
-      vy: Math.sin(a) * sp,
-      life: 0.7 + Math.random() * 0.7,
-      delay: Math.random() * 0.18,
+      vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+      life: 0.7 + Math.random() * 0.7, delay: Math.random() * 0.18,
       size: 0.9 + Math.random() * 2.2
     });
   }
 
-  /* twinkles scattered across the portrait */
+  /* twinkles */
   portraitSparkles = [];
   for (let i = 0; i < 16; i++) {
     portraitSparkles.push({
-      x: ox + Math.random() * cols * cw,
-      y: oy + Math.random() * rows * ch,
-      phase: Math.random() * Math.PI * 2,
-      speed: 0.7 + Math.random() * 1.6,
+      x: ox + Math.random() * cols * cw, y: oy + Math.random() * rows * ch,
+      phase: Math.random() * Math.PI * 2, speed: 0.7 + Math.random() * 1.6,
       size: 0.7 + Math.random() * 1.5
     });
   }
 
-  /* character cells with polar coords for the spiral reveal */
+  /* character cells */
   cells = [];
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
@@ -300,36 +306,28 @@ function build(instant) {
       if (v < 0.06) continue;
 
       const t = Math.pow(v, 0.92);
-      const rr = Math.round(p.a[0] + (p.b[0] - p.a[0]) * t);
-      const gg = Math.round(p.a[1] + (p.b[1] - p.a[1]) * t);
-      const bb = Math.round(p.a[2] + (p.b[2] - p.a[2]) * t);
+      const rr = Math.round(PAL.a[0] + (PAL.b[0] - PAL.a[0]) * t);
+      const gg = Math.round(PAL.a[1] + (PAL.b[1] - PAL.a[1]) * t);
+      const bb = Math.round(PAL.a[2] + (PAL.b[2] - PAL.a[2]) * t);
 
       const tx = ox + (c + 0.5) * cw;
       const ty = oy + (r + 0.5) * ch;
 
-      /* polar: target angle/radius from portrait centre */
       const ta = Math.atan2(ty - pcy, tx - pcx);
       const tr = Math.hypot(tx - pcx, ty - pcy);
-
-      /* start: same-ish angle, big radius off-screen */
       const sa = ta + (Math.random() - 0.5) * Math.PI * 0.9;
       const sr = Math.hypot(W, H) * (0.62 + Math.random() * 0.35);
-
-      /* swirl: extra rotation that decays as it lands */
-      const spin = (Math.random() > 0.5 ? 1 : -1)
-                 * (0.55 + Math.random() * 1.1) * Math.PI * 0.6;
+      const spin = (Math.random() > 0.5 ? 1 : -1) * (0.55 + Math.random() * 1.1) * Math.PI * 0.6;
 
       const d = Math.hypot(c - cx0, r - cy0) / maxD;
 
       cells.push({
-        tx, ty,                    // for cache blit
-        sa, sr, ta, tr, spin,      // for spiral flight
+        tx, ty, sa, sr, ta, tr, spin,
         ch: RAMP[Math.min(RAMP.length - 1, Math.floor(t * (RAMP.length - 1)))],
         rgb: rr + "," + gg + "," + bb,
         a: 0.18 + 0.82 * t,
         dl: d * 1.1 + Math.random() * 0.35,
-        dur: REVEAL_DUR,
-        done: false
+        dur: REVEAL_DUR, done: false
       });
     }
   }
@@ -373,44 +371,37 @@ function drawDust(now) {
     if (d.x > W + 6) d.x = -6;
     const tw = 0.45 + 0.55 * Math.sin(now * 0.0009 + d.phase);
     ctx.fillStyle = "rgba(255,210,160," + (d.alpha * tw).toFixed(3) + ")";
-    ctx.beginPath();
-    ctx.arc(d.x, d.y, d.size, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.beginPath(); ctx.arc(d.x, d.y, d.size, 0, Math.PI * 2); ctx.fill();
   }
 }
 
 /* typewriter intro */
 function drawIntro(t, alpha) {
   const { W, H } = G;
-  const txt = T1 || "";
-  if (!txt) return;
-  const chars = Array.from(txt);
+  if (!T1) return;
+  const chars = Array.from(T1);
 
   const basePx = Math.min(W * 0.072, 42);
-  const weight = 400;
-  ctx.font = weight + " " + basePx + "px " + SERIF;
-  const fullW0 = ctx.measureText(txt).width;
+  ctx.font = 400 + " " + basePx + "px " + SERIF;
+  const fullW0 = ctx.measureText(T1).width;
   const maxW = W * 0.82;
   const finalPx = fullW0 > maxW ? basePx * maxW / fullW0 : basePx;
-  ctx.font = weight + " " + finalPx + "px " + SERIF;
+  ctx.font = 400 + " " + finalPx + "px " + SERIF;
 
   const typeStart = 0.45;
-  const typeDur = Math.min(1.05, chars.length * 0.035);
+  const typeDur = Math.min(1.05, chars.length * 0.032);
   const typeP = Math.min(1, Math.max(0, (t - typeStart) / typeDur));
-  const shownChars = Math.ceil(chars.length * typeP);
-  const shown = chars.slice(0, shownChars).join("");
+  const shown = chars.slice(0, Math.ceil(chars.length * typeP)).join("");
 
-  const fullW = ctx.measureText(txt).width;
+  const fullW = ctx.measureText(T1).width;
   const startX = W / 2 - fullW / 2;
   const y = H * 0.46;
 
   ctx.globalAlpha = alpha;
   ctx.fillStyle = "#efe6da";
-  ctx.textAlign = "left";
-  ctx.textBaseline = "middle";
+  ctx.textAlign = "left"; ctx.textBaseline = "middle";
   ctx.fillText(shown, startX, y);
 
-  /* blinking cursor */
   const typing = typeP < 1;
   const blinkOn = Math.sin(t * 9) > -0.1;
   if (typing || blinkOn) {
@@ -422,32 +413,28 @@ function drawIntro(t, alpha) {
   ctx.globalAlpha = 1;
 }
 
-/* letter-by-letter titles + drawn underline */
+/* letter-by-letter title */
 function drawTitlesLetters(txt, centerX, y, weight, basePx, family, maxW, t, stagger, color) {
   if (!txt) return 0;
   const chars = Array.from(txt);
   ctx.font = weight + " " + basePx + "px " + family;
   let totalW = 0;
   for (const c of chars) totalW += ctx.measureText(c).width;
-  const scale = totalW > maxW ? maxW / totalW : 1;
-  const px = basePx * scale;
+  const px = totalW > maxW ? basePx * maxW / totalW : basePx;
   ctx.font = weight + " " + px + "px " + family;
 
   const widths = chars.map(c => ctx.measureText(c).width);
   totalW = widths.reduce((a, b) => a + b, 0);
 
-  ctx.textAlign = "left";
-  ctx.textBaseline = "middle";
-  ctx.fillStyle = color;
+  ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.fillStyle = color;
 
   let x = centerX - totalW / 2;
   for (let i = 0; i < chars.length; i++) {
     const p = Math.min(1, Math.max(0, (t - i * stagger) / 0.45));
     if (p > 0) {
       const e = easeOut(p);
-      const yOff = (1 - e) * 16;
       ctx.globalAlpha = e;
-      ctx.fillText(chars[i], x, y + yOff);
+      ctx.fillText(chars[i], x, y + (1 - e) * 16);
     }
     x += widths[i];
   }
@@ -458,19 +445,15 @@ function drawTitlesLetters(txt, centerX, y, weight, basePx, family, maxW, t, sta
 function drawTitles(u) {
   const { W, H } = G;
 
-  /* main title — one letter at a time */
   if (u > 0.9) {
     const dur = drawTitlesLetters(
-      T2 || "For Diya.",
-      W / 2, H * 0.75, 400, Math.min(W * 0.10, 52),
+      T2, W / 2, H * 0.75, 400, Math.min(W * 0.10, 52),
       SERIF, W * 0.86, u - 0.9, 0.055, "#f6efe6"
     );
 
-    /* underline draws from centre outward */
     const lineA = smooth(0.9 + dur * 0.5, 1.5 + dur * 0.7, u);
     if (lineA > 0.001) {
-      const maxLineW = Math.min(W * 0.16, 90);
-      const lw = maxLineW * lineA;
+      const lw = Math.min(W * 0.16, 90) * lineA;
       ctx.globalAlpha = lineA * 0.6;
       ctx.fillStyle = "#e8b06a";
       ctx.fillRect(W / 2 - lw / 2, H * 0.785, lw, 1);
@@ -478,23 +461,32 @@ function drawTitles(u) {
     }
   }
 
-  /* closing line — soft fade, keeping emoji intact */
   const closeA = smooth(2.5, 3.4, u);
   if (closeA > 0.001) {
     ctx.globalAlpha = closeA;
     ctx.fillStyle = "#c3b4a2";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
     if ("letterSpacing" in ctx) ctx.letterSpacing = "0.04em";
-    const txt = T3 || "";
     const basePx = Math.min(W * 0.042, 17);
     ctx.font = 400 + " " + basePx + "px " + SANS;
-    const w = ctx.measureText(txt).width;
+    const w = ctx.measureText(T3).width;
     const maxW = W * 0.86;
     if (w > maxW) ctx.font = 400 + " " + (basePx * maxW / w) + "px " + SANS;
-    const yOff = (1 - easeOut(closeA)) * 8;
-    ctx.fillText(txt, W / 2, H * 0.835 + yOff);
+    ctx.fillText(T3, W / 2, H * 0.835 + (1 - easeOut(closeA)) * 8);
     if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
+    ctx.globalAlpha = 1;
+  }
+
+  /* real ending beat — a small heart that breathes in */
+  const endA = smooth(3.8, 5.2, u);
+  if (endA > 0.001) {
+    const pulse = 1 + 0.06 * Math.sin(u * 2.2);
+    const size = Math.min(W * 0.062, 30) * endA * pulse;
+    ctx.globalAlpha = endA * 0.85;
+    ctx.fillStyle = "#e8b06a";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.font = size + "px " + SERIF;
+    ctx.fillText("♡", W / 2, H * 0.885);
     ctx.globalAlpha = 1;
   }
 }
@@ -504,7 +496,6 @@ function drawPortrait(u, now) {
   const font = (cw * 1.65) + "px " + MONO;
   const prog = cells.length ? landed / cells.length : 1;
 
-  /* bloom underneath */
   if (bloomReady && prog > 0.04) {
     ctx.globalCompositeOperation = "lighter";
     ctx.globalAlpha = 0.24 * prog;
@@ -513,15 +504,12 @@ function drawPortrait(u, now) {
     ctx.globalCompositeOperation = "source-over";
   }
 
-  /* gentle breathing — shift the cached portrait up and down */
   const breath = Math.sin(now * 0.0008) * 1.4;
   ctx.drawImage(cacheCv, 0, breath, W, H);
 
-  /* completion moment */
   if (landed >= cells.length && completionT === 0) completionT = now;
 
   if (landed >= cells.length) {
-    /* drifting warm glow */
     const lx = W * 0.5 + Math.cos(now * 0.00035) * W * 0.22;
     const ly = H * 0.42 + Math.sin(now * 0.00028) * H * 0.10;
     const g = ctx.createRadialGradient(lx, ly, 0, lx, ly, Math.min(W, H) * 0.52);
@@ -531,92 +519,70 @@ function drawPortrait(u, now) {
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, W, H);
 
-    /* twinkling stars over the portrait */
     for (const sp of portraitSparkles) {
       const tw = Math.sin(now * 0.001 * sp.speed + sp.phase);
       if (tw > 0.72) {
         const a = (tw - 0.72) / 0.28 * 0.55;
         ctx.fillStyle = "rgba(255,230,180," + a.toFixed(3) + ")";
-        ctx.beginPath();
-        ctx.arc(sp.x, sp.y + breath, sp.size, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.beginPath(); ctx.arc(sp.x, sp.y + breath, sp.size, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = "rgba(255,200,140," + (a * 0.28).toFixed(3) + ")";
-        ctx.beginPath();
-        ctx.arc(sp.x, sp.y + breath, sp.size * 2.6, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.beginPath(); ctx.arc(sp.x, sp.y + breath, sp.size * 2.6, 0, Math.PI * 2); ctx.fill();
       }
     }
 
     ctx.globalCompositeOperation = "source-over";
 
-    /* completion burst */
     if (completionT > 0) {
       const dt = (now - completionT) / 1000;
 
-      /* soft flash */
       if (dt < 0.22) {
         const fa = (1 - dt / 0.22) * 0.13;
         ctx.fillStyle = "rgba(255,220,170," + fa.toFixed(3) + ")";
         ctx.fillRect(0, 0, W, H);
       }
 
-      /* expanding ring */
       if (dt < 1.1) {
         const rp = dt / 1.1;
         const radius = Math.min(W, H) * 0.08 + easeOut(rp) * Math.min(W, H) * 0.52;
         const ra = (1 - rp) * 0.42;
         ctx.strokeStyle = "rgba(255,210,150," + ra.toFixed(3) + ")";
         ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-        ctx.stroke();
+        ctx.beginPath(); ctx.arc(cx, cy, radius, 0, Math.PI * 2); ctx.stroke();
       }
 
-      /* radial sparkle burst */
       for (const sp of burstParticles) {
         const tt = dt - sp.delay;
         if (tt > 0 && tt < sp.life) {
           const pp = tt / sp.life;
-          const x = cx + sp.vx * tt;
-          const y = cy + sp.vy * tt;
+          const x = cx + sp.vx * tt, y = cy + sp.vy * tt;
           const alpha = (1 - pp) * 0.8;
           ctx.fillStyle = "rgba(255,220,160," + alpha.toFixed(3) + ")";
-          ctx.beginPath();
-          ctx.arc(x, y, sp.size * (1 - pp * 0.5), 0, Math.PI * 2);
-          ctx.fill();
+          ctx.beginPath(); ctx.arc(x, y, sp.size * (1 - pp * 0.5), 0, Math.PI * 2); ctx.fill();
         }
       }
     }
     return;
   }
 
-  /* in-flight characters — spiral vortex */
-  ctx.font = font;
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  cacheCtx.font = font;
-  cacheCtx.textAlign = "center";
-  cacheCtx.textBaseline = "middle";
+  /* in-flight characters */
+  ctx.font = font; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  cacheCtx.font = font; cacheCtx.textAlign = "center"; cacheCtx.textBaseline = "middle";
 
   for (let i = 0; i < cells.length; i++) {
     const k = cells[i];
     if (k.done) continue;
-
     const p = (u - k.dl) / k.dur;
     if (p <= 0) continue;
 
     if (p >= 1) {
       cacheCtx.fillStyle = "rgba(" + k.rgb + "," + k.a.toFixed(2) + ")";
       cacheCtx.fillText(k.ch, k.tx, k.ty);
-      k.done = true;
-      landed++;
+      k.done = true; landed++;
       continue;
     }
 
-    /* spiral interpolation in polar coords */
     const posE = easeOutQuart(p);
     const spinE = Math.pow(1 - p, 1.6);
-
     const r = k.sr + (k.tr - k.sr) * posE;
 
     let da = k.ta - k.sa;
@@ -624,24 +590,19 @@ function drawPortrait(u, now) {
     while (da < -Math.PI) da += 2 * Math.PI;
 
     const a = k.sa + da * posE + k.spin * spinE;
-    const x = cx + Math.cos(a) * r;
-    const y = cy + Math.sin(a) * r;
+    const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r;
 
-    /* trails: draw a faded copy behind the moving char */
     if (p > 0.1) {
       const tp = p - 0.08;
       const tPosE = easeOutQuart(tp);
       const tSpinE = Math.pow(1 - tp, 1.6);
       const tr = k.sr + (k.tr - k.sr) * tPosE;
       const ta = k.sa + da * tPosE + k.spin * tSpinE;
-      const txx = cx + Math.cos(ta) * tr;
-      const tyy = cy + Math.sin(ta) * tr;
       ctx.globalAlpha = k.a * (0.15 + 0.85 * p) * 0.28;
       ctx.fillStyle = "rgb(" + k.rgb + ")";
-      ctx.fillText(k.ch, txx, tyy);
+      ctx.fillText(k.ch, cx + Math.cos(ta) * tr, cy + Math.sin(ta) * tr);
     }
 
-    /* main char */
     const noise = p < 0.55 && Math.random() < 0.2;
     ctx.globalAlpha = k.a * (0.15 + 0.85 * p);
     ctx.fillStyle = "rgb(" + k.rgb + ")";
@@ -655,7 +616,7 @@ function drawPortrait(u, now) {
 /* ---------- frame loop ---------- */
 function frame(now) {
   raf = requestAnimationFrame(frame);
-  if (!G) return;
+  if (!G || paused) return;
 
   const t = (now - t0) / 1000;
   const { W, H, dpr } = G;
@@ -667,14 +628,12 @@ function frame(now) {
   ctx.fillStyle = "#0a0807";
   ctx.fillRect(0, 0, W, H);
 
-  /* warm ambient */
   const amb = ctx.createRadialGradient(W * 0.5, H * 0.34, 0, W * 0.5, H * 0.34, Math.max(W, H) * 0.62);
   amb.addColorStop(0, "rgba(255,170,90,0.06)");
   amb.addColorStop(1, "rgba(255,170,90,0)");
   ctx.fillStyle = amb;
   ctx.fillRect(0, 0, W, H);
 
-  /* ambient dust */
   drawDust(now);
 
   const u = t - PORTRAIT_AT;
@@ -684,6 +643,14 @@ function frame(now) {
   if (introA > 0.002) drawIntro(t, introA);
 
   if (u > 0) drawTitles(u);
+
+  /* film grain — very subtle */
+  if (grainPattern) {
+    ctx.globalAlpha = 0.035;
+    ctx.fillStyle = grainPattern;
+    ctx.fillRect(0, 0, W, H);
+    ctx.globalAlpha = 1;
+  }
 
   /* vignette */
   const vg = ctx.createRadialGradient(W / 2, H * 0.44, Math.min(W, H) * 0.26, W / 2, H * 0.44, Math.max(W, H) * 0.8);
@@ -696,13 +663,25 @@ function frame(now) {
 }
 
 /* ---------- playback ---------- */
+function beginShow() {
+  $("setup").hidden = true;
+  $("stage").hidden = false;
+  $("ov").hidden = true;
+
+  const au = $("au");
+  if (!au.src) au.src = MUSIC_SRC;
+  au.volume = 0;
+  const pr = au.play();
+  if (pr && pr.then) pr.then(() => fadeVolume(au, 0.85, 2200)).catch(() => {});
+
+  if (!start()) return;
+}
+
 function start() {
   cancelAnimationFrame(raf);
-  T1 = $("t1").value;
-  T2 = $("t2").value;
-  T3 = $("t3").value;
   if (!build(false)) return false;
   t0 = performance.now();
+  paused = false;
   raf = requestAnimationFrame(frame);
   return true;
 }
@@ -718,19 +697,23 @@ function fadeVolume(el, target, ms) {
   }, 60);
 }
 
-$("go").addEventListener("click", () => {
-  if (!imageReady) return;
-  const au = $("au");
-  if (!au.src) au.src = MUSIC_SRC;
-  if (!start()) return;
-  $("setup").hidden = true;
-  $("stage").hidden = false;
-  $("ov").hidden = true;
-  au.volume = 0;
-  const pr = au.play();
-  if (pr && pr.then) pr.then(() => fadeVolume(au, 0.85, 2200)).catch(() => {});
+/* pause when tab hidden */
+document.addEventListener("visibilitychange", () => {
+  if (!G) return;
+  if (document.hidden) {
+    paused = true;
+    pausedAt = performance.now();
+    $("au").pause();
+  } else if (paused) {
+    paused = false;
+    t0 += performance.now() - pausedAt;
+    raf = requestAnimationFrame(frame);
+    const au = $("au");
+    if (au.src) au.play().catch(() => {});
+  }
 });
 
+/* stage controls */
 $("stage").addEventListener("click", e => {
   if (e.target.closest("button")) return;
   $("ov").hidden = false;
@@ -739,6 +722,8 @@ $("stage").addEventListener("click", e => {
 
 $("rp").addEventListener("click", () => {
   $("ov").hidden = true; hideT = 0;
+  $("au").currentTime = 0;
+  $("au").play().catch(() => {});
   start();
 });
 
@@ -748,15 +733,68 @@ $("cl").addEventListener("click", () => {
   $("ov").hidden = true;
   $("setup").hidden = false;
   $("au").pause();
+  holdDone = false;
+  setHold(0);
 });
 
 $("sv").addEventListener("click", () => {
   try {
     const a = document.createElement("a");
-    a.download = "for-diya.png";
+    a.download = "mine-frame.png";
     a.href = cv.toDataURL("image/png");
     a.click();
   } catch (e) {}
+});
+
+/* WebM video export */
+$("vid").addEventListener("click", () => {
+  if (!cv.captureStream || !window.MediaRecorder) {
+    alert("Video export needs a browser with MediaRecorder (Chrome, Edge, Firefox).");
+    return;
+  }
+  const btn = $("vid");
+  btn.textContent = "● Recording…";
+  btn.disabled = true;
+
+  const stream = cv.captureStream(30);
+  try {
+    const au = $("au");
+    if (au.captureStream) {
+      const astream = au.captureStream();
+      astream.getAudioTracks().forEach(tr => stream.addTrack(tr));
+    }
+  } catch (e) {}
+
+  let mime = "video/webm;codecs=vp9,opus";
+  if (!MediaRecorder.isTypeSupported(mime)) mime = "video/webm;codecs=vp8,opus";
+  if (!MediaRecorder.isTypeSupported(mime)) mime = "video/webm";
+
+  let rec;
+  try {
+    rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 4_000_000 });
+  } catch (e) {
+    btn.textContent = "◉ Save video";
+    btn.disabled = false;
+    alert("Video recording isn't supported here — try Chrome or Edge.");
+    return;
+  }
+
+  const chunks = [];
+  rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+  rec.onstop = () => {
+    const blob = new Blob(chunks, { type: "video/webm" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "mine.webm";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    btn.textContent = "◉ Save video";
+    btn.disabled = false;
+  };
+
+  rec.start();
+  setTimeout(() => rec.stop(), 12000);
 });
 
 addEventListener("resize", () => {
