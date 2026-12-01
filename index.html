@@ -11,15 +11,30 @@ html,body{margin:0;background:#0e0c0a;color:#f2ece4;
   font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   -webkit-font-smoothing:antialiased;overflow:hidden}
 [hidden]{display:none!important}
-main{max-width:520px;margin:0 auto;padding:40px 24px;text-align:center;
+main{max-width:520px;margin:0 auto;padding:36px 24px;text-align:center;
   min-height:100vh;display:flex;flex-direction:column;justify-content:center}
 h1{font-family:Georgia,'Times New Roman',serif;font-weight:400;font-size:2rem;
   margin:0 0 10px;letter-spacing:.01em}
-.lede{color:#9c9186;font-size:.9rem;line-height:1.6;margin:0 0 32px}
+.lede{color:#9c9186;font-size:.9rem;line-height:1.6;margin:0 0 28px}
 .status-line{display:inline-flex;align-items:center;gap:10px;padding:10px 16px;
   border:1px dashed #332c26;border-radius:12px;font-size:.8rem;color:#b6a898;
-  line-height:1.5;margin-bottom:32px;max-width:100%}
+  line-height:1.5;margin-bottom:20px;max-width:100%}
 .status-line .dot{font-size:.55rem;line-height:1;flex:0 0 auto}
+.clarity{width:100%;margin:4px 0 28px;text-align:left}
+.clarity label{display:flex;justify-content:space-between;align-items:baseline;
+  font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:#9c9186;
+  margin-bottom:10px}
+.clarity label span{color:#e8b06a;font-family:ui-monospace,Menlo,monospace;
+  letter-spacing:0;font-size:.8rem}
+.clarity input[type=range]{width:100%;accent-color:#e8b06a;cursor:pointer;
+  height:4px;border-radius:2px;background:#2b2521}
+.clarity input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;
+  width:20px;height:20px;border-radius:50%;background:#e8b06a;
+  border:2px solid #161311;cursor:pointer}
+.clarity input[type=range]::-moz-range-thumb{width:18px;height:18px;
+  border-radius:50%;background:#e8b06a;border:2px solid #161311;cursor:pointer}
+.clarity .ends{display:flex;justify-content:space-between;font-size:.65rem;
+  color:#5a544c;margin-top:6px;letter-spacing:.05em}
 .btn{display:block;width:100%;padding:16px;border-radius:14px;border:0;font-size:1.05rem;
   font-weight:700;font-family:inherit;cursor:pointer;letter-spacing:.02em;
   background:linear-gradient(180deg,#f2bd77,#d99a4e);color:#231603;
@@ -28,7 +43,6 @@ h1{font-family:Georgia,'Times New Roman',serif;font-weight:400;font-size:2rem;
 .btn:active{transform:translateY(1px)}
 .btn:disabled{opacity:.35;cursor:not-allowed;box-shadow:none}
 .btn:not(:disabled):hover{box-shadow:0 8px 34px -10px rgba(232,176,106,1)}
-
 #stage{position:fixed;inset:0;background:#0a0807;z-index:50}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block}
 #ov{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);
@@ -50,6 +64,12 @@ h1{font-family:Georgia,'Times New Roman',serif;font-weight:400;font-size:2rem;
     <span id="imgStatus">Loading diya.jpg…</span>
   </div>
 
+  <div class="clarity">
+    <label for="clarityRange">Clarity <span id="clarityVal">155</span></label>
+    <input id="clarityRange" type="range" min="90" max="220" value="155" step="5">
+    <div class="ends"><span>lighter</span><span>more detailed</span></div>
+  </div>
+
   <button class="btn" id="go" disabled>Begin</button>
 </main>
 
@@ -68,7 +88,11 @@ h1{font-family:Georgia,'Times New Roman',serif;font-weight:400;font-size:2rem;
 "use strict";
 
 const IMAGE_SRC = "diya.jpg";
-const MUSIC_SRC = "https://www.free-stock-music.com/music/alexander-nakarada/mp3/alexander-nakarada-cheezy-piano-medley.mp3";
+/* "Until We Meet Again" — Arthur Vyncke (CC BY-SA 3.0)
+   Gentle romantic solo piano · 65 BPM · 1:34
+   Credit: Arthur Vyncke | https://soundcloud.com/arthurvost
+   Royalty Free Music by https://www.free-stock-music.com */
+const MUSIC_SRC = "https://www.free-stock-music.com/music/arthur-vyncke/mp3/arthur-vyncke-until-we-meet-again.mp3";
 
 const $ = id => document.getElementById(id);
 const cv = $("cv"), ctx = cv.getContext("2d");
@@ -83,19 +107,18 @@ const MONO  = "ui-monospace,SFMono-Regular,Menlo,Consolas,'Courier New',monospac
 
 const PAL = { a:[72,42,22], b:[255,215,150] };   // ember
 
-/* timeline */
 const PORTRAIT_AT   = 2.0;
-const REVEAL_START  = 0.40;   // quiet beat before the wave begins
-const REVEAL_SPREAD = 4.20;   // how long the wave takes center → edge
-const REVEAL_FADE   = 0.15;   // per-cell fade duration
+const REVEAL_START  = 0.40;
+const REVEAL_SPREAD = 4.20;
+const REVEAL_FADE   = 0.15;
 const REVEAL_TOTAL  = REVEAL_START + REVEAL_SPREAD + REVEAL_FADE;
 
-/* fixed text */
 const T1 = "I'm not very good with words, Mine❣️✨";
 const T2 = "Mine❣️✨";
 const T3 = "My heart forgets everything else when it sees you. 🫀✨";
 
-const COLS = 155;
+/* clarity is user-adjustable; default 155 matches what you liked */
+let COLS = 155;
 
 let img = null, cells = [], G = null;
 let dust = [], burstParticles = [], portraitSparkles = [];
@@ -106,7 +129,6 @@ let completionT = 0, bloomGrad = null, vignetteGrad = null, ambientGrad = null;
 let imageReady = false, paused = false, pausedAt = 0;
 let grainPattern = null;
 
-/* ---------- helpers ---------- */
 const smooth  = (a,b,x) => { const t = Math.min(1, Math.max(0, (x-a)/(b-a))); return t*t*(3-2*t); };
 const easeOut = t => 1 - Math.pow(1-t, 3);
 const easeOutQuart = t => 1 - Math.pow(1-t, 4);
@@ -118,7 +140,6 @@ function splitChars(txt) {
   return Array.from(txt);
 }
 
-/* ---------- film grain ---------- */
 function makeGrain() {
   grainCv.width = grainCv.height = 128;
   const g = grainCtx.createImageData(128, 128);
@@ -132,7 +153,6 @@ function makeGrain() {
 }
 makeGrain();
 
-/* ---------- load image ---------- */
 function loadImage(src) {
   return new Promise((res, rej) => {
     const im = new Image();
@@ -156,6 +176,11 @@ function loadImage(src) {
   }
 })();
 
+/* clarity slider */
+$("clarityRange").addEventListener("input", e => {
+  $("clarityVal").textContent = e.target.value;
+});
+
 /* ---------- build ---------- */
 function build(instant) {
   if (!imageReady || !img) return false;
@@ -171,11 +196,11 @@ function build(instant) {
   bloomReady = false; bloomTime = 0; completionT = 0;
   commitCursor = 0; appearCursor = 0;
 
-  /* rows match the photo's natural aspect ratio — nothing gets cropped */
+  COLS = +$("clarityRange").value;
+
   const rows = Math.max(1, Math.min(360,
     Math.round(COLS * img.naturalHeight / img.naturalWidth / 2)));
 
-  /* sample the photo — no crop, just resample to cols × rows */
   const s = document.createElement("canvas");
   s.width = COLS; s.height = rows;
   const sc = s.getContext("2d", { willReadFrequently: true });
@@ -202,7 +227,6 @@ function build(instant) {
   const hi = sorted[Math.floor(n * 0.99)];
   const span = Math.max(hi - lo, 0.06);
 
-  /* geometry — contain fit, no crop */
   const boxW  = W * 0.92;
   const boxH  = H * 0.62;
   const boxTop = H * 0.06;
@@ -217,7 +241,6 @@ function build(instant) {
   const cx0 = COLS / 2, cy0 = rows / 2;
   const maxD = Math.hypot(cx0, cy0) || 1;
 
-  /* ambient dust */
   dust = [];
   for (let i = 0; i < 40; i++) {
     dust.push({
@@ -228,7 +251,6 @@ function build(instant) {
     });
   }
 
-  /* completion burst */
   burstParticles = [];
   for (let i = 0; i < 46; i++) {
     const a = Math.random() * Math.PI * 2;
@@ -240,7 +262,6 @@ function build(instant) {
     });
   }
 
-  /* twinkles */
   portraitSparkles = [];
   for (let i = 0; i < 16; i++) {
     portraitSparkles.push({
@@ -252,7 +273,6 @@ function build(instant) {
     });
   }
 
-  /* character cells */
   cells = [];
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < COLS; c++) {
@@ -268,7 +288,6 @@ function build(instant) {
       const tx = ox + (c + 0.5) * cw;
       const ty = oy + (r + 0.5) * ch;
 
-      /* wave delay: center → outward, with organic wobble */
       const d = Math.hypot(c - cx0, r - cy0) / maxD;
       const wob = Math.sin(c * 0.12) * 0.035 + Math.cos(r * 0.18) * 0.035;
       const delay = REVEAL_START + Math.max(0, d + wob) * REVEAL_SPREAD
@@ -285,12 +304,10 @@ function build(instant) {
   }
   cells.sort((a, b) => a.delay - b.delay);
 
-  /* set fonts once */
   const font = (cw * 1.65) + "px " + MONO;
   ctx.font = font; cacheCtx.font = font;
   cacheCtx.textAlign = "center"; cacheCtx.textBaseline = "middle";
 
-  /* cache ambient + vignette gradients */
   ambientGrad = ctx.createRadialGradient(W*0.5, H*0.34, 0, W*0.5, H*0.34, Math.max(W,H)*0.62);
   ambientGrad.addColorStop(0, "rgba(255,170,90,0.06)");
   ambientGrad.addColorStop(1, "rgba(255,170,90,0)");
@@ -303,7 +320,6 @@ function build(instant) {
   G = { W, H, dpr, cw, ox, oy, cols: COLS, rows, cx: pcx, cy: pcy, font };
 
   if (instant) {
-    /* commit all cells immediately, reveal everything */
     for (const k of cells) {
       cacheCtx.fillStyle = `rgba(${k.r},${k.g},${k.b},${k.a})`;
       cacheCtx.fillText(k.ch, k.x, k.y);
@@ -317,7 +333,6 @@ function build(instant) {
   return true;
 }
 
-/* ---------- rendering ---------- */
 function makeBloom() {
   const { W, H, dpr } = G;
   bloomCtx.setTransform(1, 0, 0, 1, 0, 0);
@@ -411,9 +426,8 @@ function drawTitles(u) {
   const { W, H } = G;
 
   if (u > 5.0) {
-    const t2u = u - 5.0;
-    const dur = drawTitlesLetters(T2, W / 2, H * 0.76, Math.min(W * 0.10, 52),
-                                   SERIF, W * 0.86, t2u, 0.055, "#f6efe6");
+    drawTitlesLetters(T2, W / 2, H * 0.76, Math.min(W * 0.10, 52),
+                      SERIF, W * 0.86, u - 5.0, 0.055, "#f6efe6");
     const lineA = smooth(5.8, 6.5, u);
     if (lineA > 0.001) {
       const lw = Math.min(W * 0.16, 90) * lineA;
@@ -457,12 +471,8 @@ function drawPortrait(u, now) {
   const { W, H, cx, cy, font } = G;
   const breath = Math.sin(now * 0.0008) * 1.2;
 
-  if (u < REVEAL_START) {
-    /* still black — quiet beat */
-    return;
-  }
+  if (u < REVEAL_START) return;
 
-  /* ── advance commit cursor: fully faded cells get baked into the cache ── */
   while (commitCursor < cells.length) {
     const k = cells[commitCursor];
     if (u > k.delay + k.fadeDur) {
@@ -472,15 +482,12 @@ function drawPortrait(u, now) {
     } else break;
   }
 
-  /* ── advance appear cursor: cells that have begun appearing ── */
   while (appearCursor < cells.length && cells[appearCursor].delay <= u) {
     appearCursor++;
   }
 
-  /* ── draw cache (already-landed pixels) ── */
   ctx.drawImage(cacheCv, 0, breath, W, H);
 
-  /* ── bloom + completion once all cells are in ── */
   if (commitCursor >= cells.length) {
     if (!bloomReady) { makeBloom(); bloomTime = now; }
     if (completionT === 0) completionT = now;
@@ -494,7 +501,6 @@ function drawPortrait(u, now) {
       ctx.globalCompositeOperation = "source-over";
     }
 
-    /* drifting warm glow */
     const lx = W * 0.5 + Math.cos(now * 0.00035) * W * 0.22;
     const ly = H * 0.42 + Math.sin(now * 0.00028) * H * 0.10;
     const g = ctx.createRadialGradient(lx, ly, 0, lx, ly, Math.min(W, H) * 0.52);
@@ -504,7 +510,6 @@ function drawPortrait(u, now) {
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, W, H);
 
-    /* twinkles */
     for (const sp of portraitSparkles) {
       const tw = Math.sin(now * 0.001 * sp.speed + sp.phase);
       if (tw > 0.72) {
@@ -517,7 +522,6 @@ function drawPortrait(u, now) {
     }
     ctx.globalCompositeOperation = "source-over";
 
-    /* completion burst */
     const dt = (now - completionT) / 1000;
     if (dt < 0.22) {
       ctx.fillStyle = "rgba(255,220,170," + ((1 - dt/0.22) * 0.13).toFixed(3) + ")";
@@ -543,7 +547,6 @@ function drawPortrait(u, now) {
     return;
   }
 
-  /* ── draw active window: only cells currently fading in ── */
   ctx.font = font;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
@@ -553,7 +556,6 @@ function drawPortrait(u, now) {
     const p = (u - k.delay) / k.fadeDur;
     if (p <= 0 || p >= 1) continue;
 
-    /* bright "pixel lights up" flash → settles into its colour */
     const flash = Math.max(0, 1 - p / 0.4);
     const bright = 1 + flash * flash * 3;
 
@@ -561,7 +563,7 @@ function drawPortrait(u, now) {
     const g = Math.min(255, Math.round(k.g * bright));
     const b = Math.min(255, Math.round(k.b * bright));
 
-    const alpha = Math.min(1, p * 4) * k.a;   /* snap to full alpha very fast */
+    const alpha = Math.min(1, p * 4) * k.a;
 
     ctx.globalAlpha = alpha;
     ctx.fillStyle = "rgb(" + r + "," + g + "," + b + ")";
@@ -570,7 +572,6 @@ function drawPortrait(u, now) {
   ctx.globalAlpha = 1;
 }
 
-/* ---------- frame ---------- */
 function frame(now) {
   raf = requestAnimationFrame(frame);
   if (!G || paused) return;
@@ -611,7 +612,6 @@ function frame(now) {
   if (hideT && now > hideT) { $("ov").hidden = true; hideT = 0; }
 }
 
-/* ---------- playback ---------- */
 function start() {
   cancelAnimationFrame(raf);
   if (!build(false)) return false;
