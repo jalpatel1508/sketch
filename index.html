@@ -37,9 +37,11 @@ input[type=range]{width:100%;accent-color:#e8b06a}
 .btn{display:block;width:100%;padding:15px;border-radius:12px;border:0;font-size:1rem;
   font-weight:700;font-family:inherit;cursor:pointer;
   background:linear-gradient(180deg,#f2bd77,#d99a4e);color:#231603;
-  box-shadow:0 6px 22px -10px rgba(232,176,106,.8)}
+  box-shadow:0 6px 22px -10px rgba(232,176,106,.8);
+  transition:box-shadow .3s,transform .1s}
 .btn:active{transform:translateY(1px)}
 .btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.btn:not(:disabled):hover{box-shadow:0 6px 30px -8px rgba(232,176,106,1)}
 .hint{color:#7d746a;font-size:.76rem;line-height:1.6;margin:16px 0 0}
 .hint code{background:#221d19;padding:1px 5px;border-radius:4px;color:#e8b06a;font-size:.72rem}
 #stage{position:fixed;inset:0;background:#0a0807;z-index:50}
@@ -105,13 +107,7 @@ input[type=range]{width:100%;accent-color:#e8b06a}
 <script>
 "use strict";
 
-/* ============================================================
-   FIXED PHOTO — diya.jpg sitting next to this HTML file.
-   720 × 1280 portrait.
-   ============================================================ */
 const IMAGE_SRC = "diya.jpg";
-
-/* Soft romantic piano — royalty-free (Alexander Nakarada). */
 const MUSIC_SRC = "https://www.free-stock-music.com/music/alexander-nakarada/mp3/alexander-nakarada-cheezy-piano-medley.mp3";
 
 const $ = id => document.getElementById(id);
@@ -133,11 +129,12 @@ const PAL = {
 };
 
 const PORTRAIT_AT = 2.0;
-const REVEAL_DUR  = 0.85;
+const REVEAL_DUR  = 0.95;
 
 let img = null, cells = [], G = null;
+let dust = [], burstParticles = [], portraitSparkles = [];
 let raf = 0, t0 = 0, hideT = 0, resizeTimer = 0, bloomNext = 0;
-let palette = "ember", landed = 0, bloomReady = false;
+let palette = "ember", landed = 0, bloomReady = false, completionT = 0;
 let T1 = "", T2 = "", T3 = "";
 let imageReady = false;
 
@@ -145,8 +142,9 @@ const smooth = (a, b, x) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
   return t * t * (3 - 2 * t);
 };
+const easeOut = t => 1 - Math.pow(1 - t, 3);
+const easeOutQuart = t => 1 - Math.pow(1 - t, 4);
 
-/* ---------- load image (NO crossOrigin — that was breaking it) ---------- */
 function loadImage(src) {
   return new Promise((res, rej) => {
     const im = new Image();
@@ -172,7 +170,7 @@ Object.keys(PAL).forEach(k => {
 });
 $("dens").addEventListener("input", e => { $("densV").textContent = e.target.value; });
 
-/* ---------- load the fixed photo ---------- */
+/* ---------- load photo ---------- */
 (async () => {
   try {
     const im = await loadImage(IMAGE_SRC);
@@ -187,7 +185,7 @@ $("dens").addEventListener("input", e => { $("densV").textContent = e.target.val
   }
 })();
 
-/* ---------- build the character grid ---------- */
+/* ---------- build ---------- */
 function build(instant) {
   if (!imageReady || !img) return false;
   const W = innerWidth, H = innerHeight;
@@ -199,7 +197,7 @@ function build(instant) {
 
   cacheCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
   cacheCtx.clearRect(0, 0, W, H);
-  bloomReady = false; bloomNext = 0; landed = 0;
+  bloomReady = false; bloomNext = 0; landed = 0; completionT = 0;
 
   const cols = +$("dens").value;
   const rows = Math.max(1, Math.min(340,
@@ -220,7 +218,7 @@ function build(instant) {
     const isSec = e && (e.name === "SecurityError" || String(e).includes("tainted"));
     $("imgDot").style.color = "#d66";
     $("imgStatus").innerHTML = isSec
-      ? "<b>Chrome blocks canvas reads on file:// pages.</b><br>Either open this in <b>Firefox</b>, or run a tiny server — open Terminal in this folder and run:<br><code style='font-size:11px;background:#221d19;padding:2px 6px;border-radius:4px;color:#e8b06a'>python3 -m http.server 8000</code><br>then visit <b>http://localhost:8000</b>."
+      ? "<b>Chrome blocks canvas reads on file:// pages.</b><br>Open in <b>Firefox</b>, or run:<br><code style='font-size:11px;background:#221d19;padding:2px 6px;border-radius:4px;color:#e8b06a'>python3 -m http.server 8000</code><br>then visit <b>http://localhost:8000</b>."
       : "Couldn't read pixels from the image. Try another file, or open in Firefox.";
     return false;
   }
@@ -236,22 +234,64 @@ function build(instant) {
   const hi = sorted[Math.floor(n * 0.99)];
   const span = Math.max(hi - lo, 0.06);
 
-  /* ═══ FIXED GEOMETRY ═══
-     Character cell is 2× taller than wide, so height constraint
-     must be divided by 2 → portrait no longer overflows. */
+  /* geometry */
   const boxW = Math.min(W * 0.90, 560);
   const boxH = H * 0.62;
   const boxTop = H * 0.06;
-  const cw = Math.min(boxW / cols, boxH / (rows * 2));   // <-- the fix
+  const cw = Math.min(boxW / cols, boxH / (rows * 2));
   const ch = cw * 2;
   const ox = (W - cols * cw) / 2;
   const oy = boxTop + (boxH - rows * ch) / 2;
+
+  const pcx = ox + cols * cw / 2;
+  const pcy = oy + rows * ch / 2;
 
   const p = PAL[palette];
   const cx0 = cols / 2, cy0 = rows / 2;
   const maxD = Math.hypot(cx0, cy0) || 1;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  /* ambient dust */
+  dust = [];
+  for (let i = 0; i < 45; i++) {
+    dust.push({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      vx: (Math.random() - 0.5) * 0.18,
+      vy: -0.06 - Math.random() * 0.14,
+      size: 0.5 + Math.random() * 1.7,
+      alpha: 0.07 + Math.random() * 0.22,
+      phase: Math.random() * Math.PI * 2
+    });
+  }
+
+  /* burst particles (fire on completion) */
+  burstParticles = [];
+  for (let i = 0; i < 46; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const sp = 70 + Math.random() * 300;
+    burstParticles.push({
+      vx: Math.cos(a) * sp,
+      vy: Math.sin(a) * sp,
+      life: 0.7 + Math.random() * 0.7,
+      delay: Math.random() * 0.18,
+      size: 0.9 + Math.random() * 2.2
+    });
+  }
+
+  /* twinkles scattered across the portrait */
+  portraitSparkles = [];
+  for (let i = 0; i < 16; i++) {
+    portraitSparkles.push({
+      x: ox + Math.random() * cols * cw,
+      y: oy + Math.random() * rows * ch,
+      phase: Math.random() * Math.PI * 2,
+      speed: 0.7 + Math.random() * 1.6,
+      size: 0.7 + Math.random() * 1.5
+    });
+  }
+
+  /* character cells with polar coords for the spiral reveal */
   cells = [];
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
@@ -267,27 +307,34 @@ function build(instant) {
       const tx = ox + (c + 0.5) * cw;
       const ty = oy + (r + 0.5) * ch;
 
-      let sx = tx, sy = ty;
-      if (!reduce) {
-        const ang = Math.random() * Math.PI * 2;
-        const rad = Math.min(W, H) * (0.6 + Math.random() * 0.55);
-        sx = W / 2 + Math.cos(ang) * rad;
-        sy = H / 2 + Math.sin(ang) * rad;
-      }
+      /* polar: target angle/radius from portrait centre */
+      const ta = Math.atan2(ty - pcy, tx - pcx);
+      const tr = Math.hypot(tx - pcx, ty - pcy);
+
+      /* start: same-ish angle, big radius off-screen */
+      const sa = ta + (Math.random() - 0.5) * Math.PI * 0.9;
+      const sr = Math.hypot(W, H) * (0.62 + Math.random() * 0.35);
+
+      /* swirl: extra rotation that decays as it lands */
+      const spin = (Math.random() > 0.5 ? 1 : -1)
+                 * (0.55 + Math.random() * 1.1) * Math.PI * 0.6;
+
       const d = Math.hypot(c - cx0, r - cy0) / maxD;
 
       cells.push({
-        tx, ty, sx, sy,
+        tx, ty,                    // for cache blit
+        sa, sr, ta, tr, spin,      // for spiral flight
         ch: RAMP[Math.min(RAMP.length - 1, Math.floor(t * (RAMP.length - 1)))],
         rgb: rr + "," + gg + "," + bb,
         a: 0.18 + 0.82 * t,
-        dl: d * 1.15 + Math.random() * 0.35,
-        dur: REVEAL_DUR, done: false
+        dl: d * 1.1 + Math.random() * 0.35,
+        dur: REVEAL_DUR,
+        done: false
       });
     }
   }
 
-  G = { W, H, dpr, cw, ox, oy, cols, rows };
+  G = { W, H, dpr, cw, ox, oy, cols, rows, cx: pcx, cy: pcy };
   if (instant) landAll();
   return true;
 }
@@ -317,58 +364,147 @@ function makeBloom() {
   bloomReady = true;
 }
 
-function fitFont(txt, weight, px, family, maxW) {
-  ctx.font = weight + " " + px + "px " + family;
-  const w = ctx.measureText(txt).width;
-  if (w > maxW) ctx.font = weight + " " + (px * maxW / w) + "px " + family;
+function drawDust(now) {
+  const { W, H } = G;
+  for (const d of dust) {
+    d.x += d.vx; d.y += d.vy;
+    if (d.y < -6) { d.y = H + 6; d.x = Math.random() * W; }
+    if (d.x < -6) d.x = W + 6;
+    if (d.x > W + 6) d.x = -6;
+    const tw = 0.45 + 0.55 * Math.sin(now * 0.0009 + d.phase);
+    ctx.fillStyle = "rgba(255,210,160," + (d.alpha * tw).toFixed(3) + ")";
+    ctx.beginPath();
+    ctx.arc(d.x, d.y, d.size, 0, Math.PI * 2);
+    ctx.fill();
+  }
 }
 
-function drawIntro(a) {
+/* typewriter intro */
+function drawIntro(t, alpha) {
   const { W, H } = G;
-  ctx.globalAlpha = a;
+  const txt = T1 || "";
+  if (!txt) return;
+  const chars = Array.from(txt);
+
+  const basePx = Math.min(W * 0.072, 42);
+  const weight = 400;
+  ctx.font = weight + " " + basePx + "px " + SERIF;
+  const fullW0 = ctx.measureText(txt).width;
+  const maxW = W * 0.82;
+  const finalPx = fullW0 > maxW ? basePx * maxW / fullW0 : basePx;
+  ctx.font = weight + " " + finalPx + "px " + SERIF;
+
+  const typeStart = 0.45;
+  const typeDur = Math.min(1.05, chars.length * 0.035);
+  const typeP = Math.min(1, Math.max(0, (t - typeStart) / typeDur));
+  const shownChars = Math.ceil(chars.length * typeP);
+  const shown = chars.slice(0, shownChars).join("");
+
+  const fullW = ctx.measureText(txt).width;
+  const startX = W / 2 - fullW / 2;
+  const y = H * 0.46;
+
+  ctx.globalAlpha = alpha;
   ctx.fillStyle = "#efe6da";
-  ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  fitFont(T1 || "", 400, Math.min(W * 0.072, 42), SERIF, W * 0.82);
-  ctx.fillText(T1 || "", W / 2, H * 0.46);
+  ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
+  ctx.fillText(shown, startX, y);
+
+  /* blinking cursor */
+  const typing = typeP < 1;
+  const blinkOn = Math.sin(t * 9) > -0.1;
+  if (typing || blinkOn) {
+    const shownW = ctx.measureText(shown).width;
+    ctx.fillStyle = "#e8b06a";
+    ctx.globalAlpha = alpha * 0.9;
+    ctx.fillRect(startX + shownW + 2, y - finalPx * 0.42, 2, finalPx * 0.84);
+  }
   ctx.globalAlpha = 1;
+}
+
+/* letter-by-letter titles + drawn underline */
+function drawTitlesLetters(txt, centerX, y, weight, basePx, family, maxW, t, stagger, color) {
+  if (!txt) return 0;
+  const chars = Array.from(txt);
+  ctx.font = weight + " " + basePx + "px " + family;
+  let totalW = 0;
+  for (const c of chars) totalW += ctx.measureText(c).width;
+  const scale = totalW > maxW ? maxW / totalW : 1;
+  const px = basePx * scale;
+  ctx.font = weight + " " + px + "px " + family;
+
+  const widths = chars.map(c => ctx.measureText(c).width);
+  totalW = widths.reduce((a, b) => a + b, 0);
+
+  ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = color;
+
+  let x = centerX - totalW / 2;
+  for (let i = 0; i < chars.length; i++) {
+    const p = Math.min(1, Math.max(0, (t - i * stagger) / 0.45));
+    if (p > 0) {
+      const e = easeOut(p);
+      const yOff = (1 - e) * 16;
+      ctx.globalAlpha = e;
+      ctx.fillText(chars[i], x, y + yOff);
+    }
+    x += widths[i];
+  }
+  ctx.globalAlpha = 1;
+  return chars.length * stagger + 0.45;
 }
 
 function drawTitles(u) {
   const { W, H } = G;
 
-  const titleA = smooth(1.0, 1.9, u);
-  if (titleA > 0.001) {
-    ctx.globalAlpha = titleA;
-    ctx.fillStyle = "#f6efe6";
-    ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    fitFont(T2 || "For Diya.", 400, Math.min(W * 0.10, 52), SERIF, W * 0.86);
-    ctx.fillText(T2 || "For Diya.", W / 2, H * 0.75 + (1 - titleA) * 10);
+  /* main title — one letter at a time */
+  if (u > 0.9) {
+    const dur = drawTitlesLetters(
+      T2 || "For Diya.",
+      W / 2, H * 0.75, 400, Math.min(W * 0.10, 52),
+      SERIF, W * 0.86, u - 0.9, 0.055, "#f6efe6"
+    );
 
-    const rw = Math.min(W * 0.15, 84) * titleA;
-    ctx.globalAlpha = titleA * 0.55;
-    ctx.fillStyle = "#e8b06a";
-    ctx.fillRect(W / 2 - rw / 2, H * 0.785, rw, 1);
-    ctx.globalAlpha = 1;
+    /* underline draws from centre outward */
+    const lineA = smooth(0.9 + dur * 0.5, 1.5 + dur * 0.7, u);
+    if (lineA > 0.001) {
+      const maxLineW = Math.min(W * 0.16, 90);
+      const lw = maxLineW * lineA;
+      ctx.globalAlpha = lineA * 0.6;
+      ctx.fillStyle = "#e8b06a";
+      ctx.fillRect(W / 2 - lw / 2, H * 0.785, lw, 1);
+      ctx.globalAlpha = 1;
+    }
   }
 
-  const closeA = smooth(2.4, 3.4, u);
+  /* closing line — soft fade, keeping emoji intact */
+  const closeA = smooth(2.5, 3.4, u);
   if (closeA > 0.001) {
     ctx.globalAlpha = closeA;
     ctx.fillStyle = "#c3b4a2";
-    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
     if ("letterSpacing" in ctx) ctx.letterSpacing = "0.04em";
-    fitFont(T3 || "", 400, Math.min(W * 0.042, 17), SANS, W * 0.86);
-    ctx.fillText(T3 || "", W / 2, H * 0.835 + (1 - closeA) * 8);
+    const txt = T3 || "";
+    const basePx = Math.min(W * 0.042, 17);
+    ctx.font = 400 + " " + basePx + "px " + SANS;
+    const w = ctx.measureText(txt).width;
+    const maxW = W * 0.86;
+    if (w > maxW) ctx.font = 400 + " " + (basePx * maxW / w) + "px " + SANS;
+    const yOff = (1 - easeOut(closeA)) * 8;
+    ctx.fillText(txt, W / 2, H * 0.835 + yOff);
     if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
     ctx.globalAlpha = 1;
   }
 }
 
 function drawPortrait(u, now) {
-  const { W, H, cw } = G;
+  const { W, H, cw, cx, cy } = G;
   const font = (cw * 1.65) + "px " + MONO;
   const prog = cells.length ? landed / cells.length : 1;
 
+  /* bloom underneath */
   if (bloomReady && prog > 0.04) {
     ctx.globalCompositeOperation = "lighter";
     ctx.globalAlpha = 0.24 * prog;
@@ -377,9 +513,15 @@ function drawPortrait(u, now) {
     ctx.globalCompositeOperation = "source-over";
   }
 
-  ctx.drawImage(cacheCv, 0, 0, W, H);
+  /* gentle breathing — shift the cached portrait up and down */
+  const breath = Math.sin(now * 0.0008) * 1.4;
+  ctx.drawImage(cacheCv, 0, breath, W, H);
+
+  /* completion moment */
+  if (landed >= cells.length && completionT === 0) completionT = now;
 
   if (landed >= cells.length) {
+    /* drifting warm glow */
     const lx = W * 0.5 + Math.cos(now * 0.00035) * W * 0.22;
     const ly = H * 0.42 + Math.sin(now * 0.00028) * H * 0.10;
     const g = ctx.createRadialGradient(lx, ly, 0, lx, ly, Math.min(W, H) * 0.52);
@@ -388,31 +530,119 @@ function drawPortrait(u, now) {
     ctx.globalCompositeOperation = "lighter";
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, W, H);
+
+    /* twinkling stars over the portrait */
+    for (const sp of portraitSparkles) {
+      const tw = Math.sin(now * 0.001 * sp.speed + sp.phase);
+      if (tw > 0.72) {
+        const a = (tw - 0.72) / 0.28 * 0.55;
+        ctx.fillStyle = "rgba(255,230,180," + a.toFixed(3) + ")";
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y + breath, sp.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "rgba(255,200,140," + (a * 0.28).toFixed(3) + ")";
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y + breath, sp.size * 2.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
     ctx.globalCompositeOperation = "source-over";
+
+    /* completion burst */
+    if (completionT > 0) {
+      const dt = (now - completionT) / 1000;
+
+      /* soft flash */
+      if (dt < 0.22) {
+        const fa = (1 - dt / 0.22) * 0.13;
+        ctx.fillStyle = "rgba(255,220,170," + fa.toFixed(3) + ")";
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      /* expanding ring */
+      if (dt < 1.1) {
+        const rp = dt / 1.1;
+        const radius = Math.min(W, H) * 0.08 + easeOut(rp) * Math.min(W, H) * 0.52;
+        const ra = (1 - rp) * 0.42;
+        ctx.strokeStyle = "rgba(255,210,150," + ra.toFixed(3) + ")";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      /* radial sparkle burst */
+      for (const sp of burstParticles) {
+        const tt = dt - sp.delay;
+        if (tt > 0 && tt < sp.life) {
+          const pp = tt / sp.life;
+          const x = cx + sp.vx * tt;
+          const y = cy + sp.vy * tt;
+          const alpha = (1 - pp) * 0.8;
+          ctx.fillStyle = "rgba(255,220,160," + alpha.toFixed(3) + ")";
+          ctx.beginPath();
+          ctx.arc(x, y, sp.size * (1 - pp * 0.5), 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
     return;
   }
 
-  ctx.font = font; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  cacheCtx.font = font; cacheCtx.textAlign = "center"; cacheCtx.textBaseline = "middle";
+  /* in-flight characters — spiral vortex */
+  ctx.font = font;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  cacheCtx.font = font;
+  cacheCtx.textAlign = "center";
+  cacheCtx.textBaseline = "middle";
 
   for (let i = 0; i < cells.length; i++) {
     const k = cells[i];
     if (k.done) continue;
+
     const p = (u - k.dl) / k.dur;
     if (p <= 0) continue;
 
     if (p >= 1) {
       cacheCtx.fillStyle = "rgba(" + k.rgb + "," + k.a.toFixed(2) + ")";
       cacheCtx.fillText(k.ch, k.tx, k.ty);
-      k.done = true; landed++;
+      k.done = true;
+      landed++;
       continue;
     }
 
-    const e = 1 - Math.pow(1 - p, 3);
-    const x = k.sx + (k.tx - k.sx) * e;
-    const y = k.sy + (k.ty - k.sy) * e;
-    const noise = p < 0.6 && Math.random() < 0.22;
+    /* spiral interpolation in polar coords */
+    const posE = easeOutQuart(p);
+    const spinE = Math.pow(1 - p, 1.6);
 
+    const r = k.sr + (k.tr - k.sr) * posE;
+
+    let da = k.ta - k.sa;
+    while (da > Math.PI) da -= 2 * Math.PI;
+    while (da < -Math.PI) da += 2 * Math.PI;
+
+    const a = k.sa + da * posE + k.spin * spinE;
+    const x = cx + Math.cos(a) * r;
+    const y = cy + Math.sin(a) * r;
+
+    /* trails: draw a faded copy behind the moving char */
+    if (p > 0.1) {
+      const tp = p - 0.08;
+      const tPosE = easeOutQuart(tp);
+      const tSpinE = Math.pow(1 - tp, 1.6);
+      const tr = k.sr + (k.tr - k.sr) * tPosE;
+      const ta = k.sa + da * tPosE + k.spin * tSpinE;
+      const txx = cx + Math.cos(ta) * tr;
+      const tyy = cy + Math.sin(ta) * tr;
+      ctx.globalAlpha = k.a * (0.15 + 0.85 * p) * 0.28;
+      ctx.fillStyle = "rgb(" + k.rgb + ")";
+      ctx.fillText(k.ch, txx, tyy);
+    }
+
+    /* main char */
+    const noise = p < 0.55 && Math.random() < 0.2;
     ctx.globalAlpha = k.a * (0.15 + 0.85 * p);
     ctx.fillStyle = "rgb(" + k.rgb + ")";
     ctx.fillText(noise ? RAMP[(Math.random() * RAMP.length) | 0] : k.ch, x, y);
@@ -422,6 +652,7 @@ function drawPortrait(u, now) {
   if (now > bloomNext) { makeBloom(); bloomNext = now + 320; }
 }
 
+/* ---------- frame loop ---------- */
 function frame(now) {
   raf = requestAnimationFrame(frame);
   if (!G) return;
@@ -436,20 +667,25 @@ function frame(now) {
   ctx.fillStyle = "#0a0807";
   ctx.fillRect(0, 0, W, H);
 
+  /* warm ambient */
   const amb = ctx.createRadialGradient(W * 0.5, H * 0.34, 0, W * 0.5, H * 0.34, Math.max(W, H) * 0.62);
   amb.addColorStop(0, "rgba(255,170,90,0.06)");
   amb.addColorStop(1, "rgba(255,170,90,0)");
   ctx.fillStyle = amb;
   ctx.fillRect(0, 0, W, H);
 
+  /* ambient dust */
+  drawDust(now);
+
   const u = t - PORTRAIT_AT;
   if (u > 0) drawPortrait(u, now);
 
   const introA = smooth(0.25, 0.95, t) * (1 - smooth(1.7, 2.15, t));
-  if (introA > 0.002) drawIntro(introA);
+  if (introA > 0.002) drawIntro(t, introA);
 
   if (u > 0) drawTitles(u);
 
+  /* vignette */
   const vg = ctx.createRadialGradient(W / 2, H * 0.44, Math.min(W, H) * 0.26, W / 2, H * 0.44, Math.max(W, H) * 0.8);
   vg.addColorStop(0, "rgba(0,0,0,0)");
   vg.addColorStop(1, "rgba(0,0,0,0.55)");
@@ -486,13 +722,10 @@ $("go").addEventListener("click", () => {
   if (!imageReady) return;
   const au = $("au");
   if (!au.src) au.src = MUSIC_SRC;
-
-  if (!start()) return;   // if build failed, stay on setup so user sees the message
-
+  if (!start()) return;
   $("setup").hidden = true;
   $("stage").hidden = false;
   $("ov").hidden = true;
-
   au.volume = 0;
   const pr = au.play();
   if (pr && pr.then) pr.then(() => fadeVolume(au, 0.85, 2200)).catch(() => {});
